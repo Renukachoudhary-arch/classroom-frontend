@@ -1,0 +1,56 @@
+import type { Subject } from "@/types";
+
+export const DEPARTMENTS = [
+  "Computer Science",
+  "Mathematics",
+  "Physics",
+  "Chemistry",
+  "Biology",
+  "English",
+  "History",
+  "Geography",
+  "Economics",
+  "Business Administration",
+  "Engineering",
+  "Psychology",
+  "Sociology",
+  "Political Science",
+  "Philosophy",
+  "Education",
+  "Fine Arts",
+  "Music",
+  "Physical Education",
+  "Law",
+] as const;
+
+export const DEPARTMENT_OPTIONS = DEPARTMENTS.map((dept) => ({
+  value: dept,
+  label: dept,
+}));
+
+export const MOCK_SUBJECTS: Subject[] = [
+  {
+    id: 1,
+    code: "CS101",
+    name: "Introduction to Computer Science",
+    department: "Computer Science",
+    description:
+      "An introductory course covering programming fundamentals, algorithms, and problem solving.",
+  },
+  {
+    id: 2,
+    code: "MATH201",
+    name: "Linear Algebra",
+    department: "Mathematics",
+    description:
+      "A study of vectors, matrices, linear transformations, and systems of linear equations.",
+  },
+  {
+    id: 3,
+    code: "PHYS110",
+    name: "Classical Mechanics",
+    department: "Physics",
+    description:
+      "An introduction to motion, forces, energy, and the laws that govern physical systems.",
+  },
+];
