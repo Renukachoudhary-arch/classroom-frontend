@@ -1,5 +1,8 @@
 import type { Subject } from "@/types";
 
+export const BACKEND_BASE_URL =
+  import.meta.env.VITE_BACKEND_BASE_URL ?? "http://localhost:8000/api";
+
 export const DEPARTMENTS = [
   "Computer Science",
   "Mathematics",
@@ -13,6 +16,7 @@ export const DEPARTMENTS = [
   "Business Administration",
   "Engineering",
   "Psychology",
+  "Electronics & Communication",
   "Sociology",
   "Political Science",
   "Philosophy",

@@ -1,104 +1,88 @@
-import type {
-  CrudFilter,
-  CrudSort,
-  DataProvider,
-  LogicalFilter,
-} from "@refinedev/core";
-import { createSimpleRestDataProvider } from "@refinedev/rest/simple-rest";
+import { createDataProvider, CreateDataProviderOptions } from "@refinedev/rest";
 
-import { MOCK_SUBJECTS } from "@/constants";
-import type { Subject } from "@/types";
-import { API_URL } from "./constants";
+import { CreateResponse, GetOneResponse, ListResponse } from "@/types";
+import { BACKEND_BASE_URL } from "@/constants";
 
-const { dataProvider: restDataProvider, kyInstance } =
-  createSimpleRestDataProvider({
-    apiURL: API_URL,
-  });
+const options: CreateDataProviderOptions = {
+  getList: {
+    getEndpoint: ({ resource }) => resource,
 
-const isLogicalFilter = (filter: CrudFilter): filter is LogicalFilter =>
-  "field" in filter;
+    buildQueryParams: async ({ resource, pagination, filters }) => {
+      const params: Record<string, string | number> = {};
 
-const matchesFilter = (subject: Subject, filter: LogicalFilter) => {
-  const fieldValue = subject[filter.field as keyof Subject];
-  const filterValue = filter.value;
+      if (pagination?.mode !== "off") {
+        const page = pagination?.currentPage ?? 1;
+        const pageSize = pagination?.pageSize ?? 10;
 
-  if (filter.operator === "eq") {
-    return String(fieldValue) === String(filterValue);
-  }
-
-  if (filter.operator === "contains") {
-    return String(fieldValue ?? "")
-      .toLowerCase()
-      .includes(String(filterValue ?? "").toLowerCase());
-  }
-
-  return true;
-};
-
-const sortSubjects = (subjects: Subject[], sorters?: CrudSort[]) => {
-  if (!sorters?.length) {
-    return subjects;
-  }
-
-  return [...subjects].sort((a, b) => {
-    for (const sorter of sorters) {
-      const left = a[sorter.field as keyof Subject];
-      const right = b[sorter.field as keyof Subject];
-
-      if (left === right) {
-        continue;
+        params.page = page;
+        params.limit = pageSize;
       }
 
-      const comparison = left! > right! ? 1 : -1;
-      return sorter.order === "desc" ? -comparison : comparison;
-    }
+      filters?.forEach((filter) => {
+        const field = "field" in filter ? filter.field : "";
+        const value = String(filter.value);
 
-    return 0;
-  });
+        if (field === "role") {
+          params.role = value;
+        }
+
+        if (resource === "departments") {
+          if (field === "name" || field === "code") params.search = value;
+        }
+
+        if (resource === "users") {
+          if (field === "search" || field === "name" || field === "email") {
+            params.search = value;
+          }
+        }
+
+        if (resource === "subjects") {
+          if (field === "department") params.department = value;
+          if (field === "name" || field === "code") params.search = value;
+        }
+
+        if (resource === "classes") {
+          if (field === "name") params.search = value;
+          if (field === "subject") params.subject = value;
+          if (field === "teacher") params.teacher = value;
+        }
+      });
+
+      return params;
+    },
+
+    mapResponse: async (response) => {
+      const payload: ListResponse = await response.json();
+      return payload.data ?? [];
+    },
+
+    getTotalCount: async (response) => {
+      const payload: ListResponse = await response.json();
+      return payload.pagination?.total ?? payload.data?.length ?? 0;
+    },
+  },
+
+  create: {
+    getEndpoint: ({ resource }) => resource,
+
+    buildBodyParams: async ({ variables }) => variables,
+
+    mapResponse: async (response) => {
+      const json: CreateResponse = await response.json();
+      return json.data ?? {};
+    },
+  },
+
+  getOne: {
+    getEndpoint: ({ resource, id }) => `${resource}/${id}`,
+
+    mapResponse: async (response) => {
+      const json: GetOneResponse = await response.json();
+      return json.data ?? {};
+    },
+  },
 };
 
-export const dataProvider: DataProvider = {
-  ...restDataProvider,
-  getList: async (params) => {
-    if (params.resource !== "subjects") {
-      return restDataProvider.getList(params);
-    }
+const { dataProvider } = createDataProvider(BACKEND_BASE_URL, options);
 
-    const filtered = MOCK_SUBJECTS.filter((subject) =>
-      (params.filters ?? [])
-        .filter(isLogicalFilter)
-        .every((filter) => matchesFilter(subject, filter))
-    );
-    const sorted = sortSubjects(filtered, params.sorters);
-
-    const currentPage = params.pagination?.currentPage ?? 1;
-    const pageSize = params.pagination?.pageSize ?? sorted.length;
-    const start = (currentPage - 1) * pageSize;
-    const data =
-      params.pagination?.mode === "off"
-        ? sorted
-        : sorted.slice(start, start + pageSize);
-
-    return {
-      data: data as never,
-      total: sorted.length,
-    };
-  },
-  getOne: async (params) => {
-    if (params.resource !== "subjects") {
-      return restDataProvider.getOne(params);
-    }
-
-    const subject = MOCK_SUBJECTS.find(
-      (item) => String(item.id) === String(params.id)
-    );
-
-    if (!subject) {
-      throw new Error(`Subject ${params.id} was not found`);
-    }
-
-    return { data: subject as never };
-  },
-};
-
-export { kyInstance };
+export { dataProvider };
