@@ -29,10 +29,12 @@ import { Loader2 } from "lucide-react";
 import { classSchema } from "@/lib/schema";
 import UploadWidget from "@/components/upload-widget";
 import { Subject, User } from "@/types";
+import { useRef, type FormEventHandler } from "react";
 import z from "zod";
 
 const ClassesCreate = () => {
   const back = useBack();
+  const submitPending = useRef(false);
 
   const form = useForm({
     resolver: zodResolver(classSchema),
@@ -59,6 +61,18 @@ const ClassesCreate = () => {
       await onFinish(values);
     } catch (error) {
       console.error("Error creating class:", error);
+    }
+  };
+
+  const onFormSubmit: FormEventHandler<HTMLFormElement> = async (event) => {
+    event.preventDefault();
+    if (submitPending.current) return;
+
+    submitPending.current = true;
+    try {
+      await handleSubmit(onSubmit)(event);
+    } finally {
+      submitPending.current = false;
     }
   };
 
@@ -115,7 +129,7 @@ const ClassesCreate = () => {
 
           <CardContent className="mt-7">
             <Form {...form}>
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+              <form onSubmit={onFormSubmit} className="space-y-5">
                 <FormField
                   control={control}
                   name="bannerUrl"
@@ -126,6 +140,7 @@ const ClassesCreate = () => {
                       </FormLabel>
                       <FormControl>
                         <UploadWidget
+                          disabled={isSubmitting}
                           value={
                             field.value
                               ? {
@@ -327,7 +342,7 @@ const ClassesCreate = () => {
 
                 <Separator />
 
-                <Button type="submit" size="lg" className="w-full">
+                <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
                   {isSubmitting ? (
                     <div className="flex gap-1">
                       <span>Creating Class...</span>

@@ -1,6 +1,7 @@
 import { CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET } from "@/constants";
 import { Trash, UploadCloud } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "./ui/button";
 import { UploadWidgetProps, UploadWidgetValue } from "@/types";
 
@@ -89,20 +90,26 @@ function UploadWidget({
         const params = new URLSearchParams();
         params.append("token", deleteToken);
 
-        await fetch(
+        const response = await fetch(
           `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/delete_by_token`,
           {
             method: "POST",
             body: params,
           }
         );
+
+        if (!response.ok) {
+          throw new Error(`Cloudinary deletion failed (${response.status})`);
+        }
       }
-    } catch (error) {
-      console.error("Failed to remove image from Cloudinary", error);
-    } finally {
+
       setPreview(null);
       setDeleteToken(null);
       onChangeRef.current?.(null);
+    } catch (error) {
+      console.error("Failed to remove image from Cloudinary", error);
+      toast.error("Could not remove the banner image. Please try again.");
+    } finally {
       setIsRemoving(false);
     }
   };
@@ -117,6 +124,7 @@ function UploadWidget({
             type="button"
             size="icon"
             variant="destructive"
+            aria-label="Remove banner image"
             onClick={removeFromCloudinary}
             disabled={isRemoving || disabled}
           >
