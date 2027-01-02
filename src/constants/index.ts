@@ -3,6 +3,10 @@ import type { Subject } from "@/types";
 export const BACKEND_BASE_URL =
   import.meta.env.VITE_BACKEND_BASE_URL ?? "http://localhost:8000/api";
 
+export const CLOUDINARY_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+export const CLOUDINARY_UPLOAD_PRESET =
+  import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+
 export const DEPARTMENTS = [
   "Computer Science",
   "Mathematics",
