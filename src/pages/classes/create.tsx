@@ -76,15 +76,18 @@ const ClassesCreate = () => {
     }
   };
 
-  // Fetch subjects list
+  
   const { query: subjectsQuery } = useList<Subject>({
     resource: "subjects",
     pagination: {
       pageSize: 100,
     },
+    queryOptions: {
+      retry: 1,
+    },
   });
 
-  // Fetch teachers list
+  
   const { query: teachersQuery } = useList<User>({
     resource: "users",
     filters: [
@@ -96,6 +99,9 @@ const ClassesCreate = () => {
     ],
     pagination: {
       pageSize: 100,
+    },
+    queryOptions: {
+      retry: 1,
     },
   });
 
@@ -228,6 +234,12 @@ const ClassesCreate = () => {
                           </SelectContent>
                         </Select>
                         <FormMessage />
+                        {subjectsQuery.isError && (
+                          <p className="text-destructive text-sm">
+                            {subjectsQuery.error?.message ||
+                              "Failed to load subjects"}
+                          </p>
+                        )}
                       </FormItem>
                     )}
                   />
@@ -259,6 +271,12 @@ const ClassesCreate = () => {
                           </SelectContent>
                         </Select>
                         <FormMessage />
+                        {teachersQuery.isError && (
+                          <p className="text-destructive text-sm">
+                            {teachersQuery.error?.message ||
+                              "Failed to load teachers"}
+                          </p>
+                        )}
                       </FormItem>
                     )}
                   />

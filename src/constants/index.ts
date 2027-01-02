@@ -41,7 +41,11 @@ export const MOCK_SUBJECTS: Subject[] = [
     id: 1,
     code: "CS101",
     name: "Introduction to Computer Science",
-    department: "Computer Science",
+    department: {
+      id: 1,
+      name: "Computer Science",
+      code: "CS",
+    },
     description:
       "An introductory course covering programming fundamentals, algorithms, and problem solving.",
   },
@@ -49,7 +53,11 @@ export const MOCK_SUBJECTS: Subject[] = [
     id: 2,
     code: "MATH201",
     name: "Linear Algebra",
-    department: "Mathematics",
+    department: {
+      id: 2,
+      name: "Mathematics",
+      code: "MATH",
+    },
     description:
       "A study of vectors, matrices, linear transformations, and systems of linear equations.",
   },
@@ -57,7 +65,11 @@ export const MOCK_SUBJECTS: Subject[] = [
     id: 3,
     code: "PHYS110",
     name: "Classical Mechanics",
-    department: "Physics",
+    department: {
+      id: 3,
+      name: "Physics",
+      code: "PHYS",
+    },
     description:
       "An introduction to motion, forces, energy, and the laws that govern physical systems.",
   },

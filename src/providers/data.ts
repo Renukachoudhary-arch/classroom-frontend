@@ -8,9 +8,13 @@ import { HttpError } from "@refinedev/core";
 const buildHttpError = async (response: Response): Promise<HttpError> => {
   let message = "An unknown error occurred";
   try {
-    const payload = (await response.json()) as { message?: string };
+    const payload = (await response.json()) as {
+      message?: string;
+      error?: string;
+    };
 
     if (payload.message) message = payload.message;
+    else if (payload.error) message = payload.error;
   } catch {
     // Ignore JSON parse errors and keep the fallback message.
   }
@@ -91,6 +95,8 @@ const options: CreateDataProviderOptions = {
     buildBodyParams: async ({ variables }) => variables,
 
     mapResponse: async (response) => {
+      if (!response.ok) throw await buildHttpError(response);
+
       const json: CreateResponse = await response.json();
       return json.data ?? {};
     },
@@ -100,6 +106,8 @@ const options: CreateDataProviderOptions = {
     getEndpoint: ({ resource, id }) => `${resource}/${id}`,
 
     mapResponse: async (response) => {
+      if (!response.ok) throw await buildHttpError(response);
+
       const json: GetOneResponse = await response.json();
       return json.data ?? {};
     },
